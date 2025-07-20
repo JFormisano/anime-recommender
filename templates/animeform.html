@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Form{% endblock %}
+
+{% block body %}
+<form action="#" method="post">
+    <p>Anime:</p>
+    <p><input type="text" name = "am"/></p>
+    <p><input type="submit" value="Submit"/></p>
+</form>
+{% for index in range(the_length) %}
+    <p>Anime {{index + 1}}: {{display_list[index]}}</p>
+{% endfor %}
+
+{% endblock %}
