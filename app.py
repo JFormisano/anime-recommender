@@ -7,9 +7,13 @@ app = Flask(__name__)
 app.secret_key  = "akMjdfbA84883k00!@@"
 
 #Processing the anime csv and the embeddings index
-#f = pd.read_csv("new_anime_data.csv", converters={"embedding": eval})
-#df["embedding"] = df["embedding"].apply(np.array)
-#index = faiss.read_index('anime_index')
+df = pd.read_csv("anime.csv")
+master_embeddings = np.load("embeddings.npy")
+the_index = faiss.read_index('anime_index')
+anime_to_index = pd.Series(df.index, index=df["title"]).to_dict()
+anime_to_index.update(pd.Series(df.index, index=df["title_english"]).to_dict())
+    
+
 
 @app.route("/", methods = ["POST", "GET"])
 def anime_form():
@@ -25,7 +29,25 @@ def anime_form():
 
 @app.route("/results")
 def anime_results():
-    return render_template("animeresults.html")
+    anime_indexes = []
+    for anime in session["anime"]:
+        if anime in anime_to_index.keys():
+            anime_indexes.append(anime_to_index.get(anime))
+    
+    embeddings = []
+    for index in anime_indexes:
+        embeddings.append(master_embeddings[index])
+    
+    avg_fav = np.mean(embeddings, axis = 0)
+    D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + 5)
+    best_matches = np.array(df["title"])[I.flatten()]
+    best_matches = best_matches.tolist()
+    for input_anime in session["anime"]:
+        if input_anime in best_matches:
+            best_matches.remove(input_anime)
+    best_matches = best_matches[:5]
+    session["anime"] = []
+    return render_template("animeresults.html", output_anime = best_matches)
 
 if __name__ == "__main__":
     app.run(debug=True)

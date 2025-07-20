@@ -10,5 +10,7 @@
 {% for index in range(the_length) %}
     <p>Anime {{index + 1}}: {{display_list[index]}}</p>
 {% endfor %}
-
+<form action="{{ url_for('anime_results') }}">
+    <button type="submit">Get Anime Recommendations</button>
+</form>
 {% endblock %}
