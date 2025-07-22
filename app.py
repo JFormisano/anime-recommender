@@ -2,9 +2,11 @@ from flask import Flask, redirect, url_for, render_template, request, session
 import faiss
 import numpy as np
 import pandas as pd
+from dotenv import load_dotenv
+import os
 
 app = Flask(__name__)
-app.secret_key  = "akMjdfbA84883k00!@@"
+app.secret_key  = os.getenv("SECRET_KEY")
 
 #Processing the anime csv and the embeddings index
 df = pd.read_csv("anime.csv")
