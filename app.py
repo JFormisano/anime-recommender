@@ -1,9 +1,17 @@
-from flask import Flask, redirect, url_for, render_template, request, session
+from flask import Flask, redirect, url_for, render_template, request, session, jsonify
 import faiss
 import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
 import os
+
+#Changes to be made:
+#Try to get autofill working(current)
+#Give a user an error message if no vaild animes are submitted
+#Convert into a SQL Database for speed
+#Show a photo next to each anime selected or recommended
+#Add CSS to make the website look better
+#Make bootstrap elements to make website look better
 
 app = Flask(__name__)
 app.secret_key  = os.getenv("SECRET_KEY")
@@ -50,6 +58,18 @@ def anime_results():
     best_matches = best_matches[:5]
     session["anime"] = []
     return render_template("animeresults.html", output_anime = best_matches)
+
+@app.route("/search", methods = ["GET"])
+def search():
+    query = request.args.get('q', '')
+    query = query.lower()
+    possible_keys = []
+    for key in anime_to_index.keys():
+        if type(key) == str and query == key.lower()[:len(query)]:
+            possible_keys.append(key)
+    return jsonify(possible_keys[:10])
+        
+    
 
 if __name__ == "__main__":
     app.run(debug=True)

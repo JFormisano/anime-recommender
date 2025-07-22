@@ -4,7 +4,7 @@
 {% block body %}
 <form action="#" method="post">
     <p>Anime:</p>
-    <p><input type="text" name = "am"/></p>
+    <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="off"/></p>
     <p><input type="submit" value="Submit"/></p>
 </form>
 {% for index in range(the_length) %}
@@ -13,4 +13,31 @@
 <form action="{{ url_for('anime_results') }}">
     <button type="submit">Get Anime Recommendations</button>
 </form>
+
+<script>
+    $(document).ready(function () {
+      $("#animeSubmitter").typeahead(
+        {
+          hint: true,
+          highlight: true,
+          minLength: 3,
+        },
+        {
+          name: "animes",
+          source: function (query, syncResults, asyncResults) {
+            $.ajax({
+              url: "/search",
+              data: { q: query },
+              success: function (data) {
+                asyncResults(data);
+              },
+              error: function () {
+                asyncResults([]);
+              },
+            });
+          },
+        }
+      );
+    });
+  </script>
 {% endblock %}
