@@ -1,4 +1,4 @@
-from flask import Flask, redirect, url_for, render_template, request, session, jsonify
+from flask import Flask, redirect, url_for, render_template, request, session, jsonify, flash
 import faiss
 import numpy as np
 import pandas as pd
@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 import os
 
 #Changes to be made:
-#Give a user an error message if no vaild animes are submitted
+#Give a user an error message if no vaild animes are submitted(So far the user just gets sent back but pls give message)
 #Convert into a SQL Database for speed
 #Show a photo next to each anime selected or recommended
 #Add CSS to make the website look better
@@ -46,6 +46,10 @@ def anime_results():
     embeddings = []
     for index in anime_indexes:
         embeddings.append(master_embeddings[index])
+    
+    if len(embeddings) == 0:
+        session["anime"] = []
+        return redirect(url_for('anime_form'))
     
     avg_fav = np.mean(embeddings, axis = 0)
     D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + 5)
