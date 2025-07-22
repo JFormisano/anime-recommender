@@ -4,7 +4,7 @@
 {% block body %}
 <form action="#" method="post">
     <p>Anime:</p>
-    <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="off"/></p>
+    <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
     <p><input type="submit" value="Submit"/></p>
 </form>
 {% for index in range(the_length) %}
@@ -15,15 +15,17 @@
 </form>
 
 <script>
+    const drop_down_limit = 10
     $(document).ready(function () {
       $("#animeSubmitter").typeahead(
         {
-          hint: true,
+          hint: false,
           highlight: true,
           minLength: 3,
         },
         {
           name: "animes",
+          limit: drop_down_limit,
           source: function (query, syncResults, asyncResults) {
             $.ajax({
               url: "/search",

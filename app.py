@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 import os
 
 #Changes to be made:
-#Try to get autofill working(current)
 #Give a user an error message if no vaild animes are submitted
 #Convert into a SQL Database for speed
 #Show a photo next to each anime selected or recommended
@@ -67,7 +66,9 @@ def search():
     for key in anime_to_index.keys():
         if type(key) == str and query == key.lower()[:len(query)]:
             possible_keys.append(key)
-    return jsonify(possible_keys[:10])
+        if len(possible_keys) == 10:
+            break
+    return jsonify(possible_keys)
         
     
 
