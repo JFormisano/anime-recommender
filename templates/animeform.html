@@ -42,4 +42,15 @@
       );
     });
   </script>
+  <script>
+        window.onload = function() {
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        alert({{message|tojson}})
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        }
+    </script>
 {% endblock %}

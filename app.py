@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 import os
 
 #Changes to be made:
-#Give a user an error message if no vaild animes are submitted(So far the user just gets sent back but pls give message)
 #Convert into a SQL Database for speed
 #Show a photo next to each anime selected or recommended
 #Add CSS to make the website look better
@@ -21,11 +20,12 @@ master_embeddings = np.load("embeddings.npy")
 the_index = faiss.read_index('anime_index')
 anime_to_index = pd.Series(df.index, index=df["title"]).to_dict()
 anime_to_index.update(pd.Series(df.index, index=df["title_english"]).to_dict())
-    
-
 
 @app.route("/", methods = ["POST", "GET"])
 def anime_form():
+    if session.get("no_anime", False):
+        session["no_anime"] = False
+        flash("ERROR: No vaild anime was submitted\nPlease use the autofill", "error")
     if request.method == "POST":
         anime = request.form["am"]
         if session.get("anime"):
@@ -48,6 +48,7 @@ def anime_results():
         embeddings.append(master_embeddings[index])
     
     if len(embeddings) == 0:
+        session["no_anime"] = True
         session["anime"] = []
         return redirect(url_for('anime_form'))
     
