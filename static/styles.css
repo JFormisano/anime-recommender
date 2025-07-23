@@ -1,0 +1,34 @@
+#animeSubmitter {
+  width: 350px;     
+  height: 50px;     
+  font-size: 18px;
+}
+
+
+.tt-menu {
+  background-color: #ffffff;    
+  border: 2px solid #ddd;       
+  border-radius: 4px;           
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
+  width: 100%;                  
+  max-height: 250px;            
+  overflow-y: auto;            
+  position: absolute;           
+  z-index: 9999;                
+}
+
+.tt-suggestion {
+  padding: 10px 15px;           
+  cursor: pointer;              
+  border-bottom: 1px solid #f0f0f0; 
+  background-color: #ffffff;
+}
+.tt-suggestion:last-child {
+  border-bottom: none;
+}
+
+.tt-suggestion.tt-cursor,
+.tt-suggestion:hover {
+  background-color: #0855a7;    
+  color: #ffffff;               
+}

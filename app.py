@@ -1,10 +1,18 @@
-from flask import Flask, redirect, url_for, render_template, request, session
+from flask import Flask, redirect, url_for, render_template, request, session, jsonify, flash
 import faiss
 import numpy as np
 import pandas as pd
+from dotenv import load_dotenv
+import os
+
+#Changes to be made:
+#Convert into a SQL Database for speed
+#Show a photo next to each anime selected or recommended
+#Add CSS to make the website look better
+#Make bootstrap elements to make website look better
 
 app = Flask(__name__)
-app.secret_key  = "akMjdfbA84883k00!@@"
+app.secret_key  = os.getenv("SECRET_KEY")
 
 #Processing the anime csv and the embeddings index
 df = pd.read_csv("anime.csv")
@@ -12,11 +20,12 @@ master_embeddings = np.load("embeddings.npy")
 the_index = faiss.read_index('anime_index')
 anime_to_index = pd.Series(df.index, index=df["title"]).to_dict()
 anime_to_index.update(pd.Series(df.index, index=df["title_english"]).to_dict())
-    
-
 
 @app.route("/", methods = ["POST", "GET"])
 def anime_form():
+    if session.get("no_anime", False):
+        session["no_anime"] = False
+        flash("ERROR: No vaild anime was submitted\nPlease use the autofill", "error")
     if request.method == "POST":
         anime = request.form["am"]
         if session.get("anime"):
@@ -38,6 +47,11 @@ def anime_results():
     for index in anime_indexes:
         embeddings.append(master_embeddings[index])
     
+    if len(embeddings) == 0:
+        session["no_anime"] = True
+        session["anime"] = []
+        return redirect(url_for('anime_form'))
+    
     avg_fav = np.mean(embeddings, axis = 0)
     D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + 5)
     best_matches = np.array(df["title"])[I.flatten()]
@@ -48,6 +62,20 @@ def anime_results():
     best_matches = best_matches[:5]
     session["anime"] = []
     return render_template("animeresults.html", output_anime = best_matches)
+
+@app.route("/search", methods = ["GET"])
+def search():
+    query = request.args.get('q', '')
+    query = query.lower()
+    possible_keys = []
+    for key in anime_to_index.keys():
+        if type(key) == str and query == key.lower()[:len(query)]:
+            possible_keys.append(key)
+        if len(possible_keys) == 10:
+            break
+    return jsonify(possible_keys)
+        
+    
 
 if __name__ == "__main__":
     app.run(debug=True)
