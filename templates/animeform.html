@@ -10,6 +10,7 @@
     </form>
     {% for index in range(the_length) %}
         <p>Anime {{index + 1}}: {{display_list[index]}}</p>
+        <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
     {% endfor %}
     <form action="{{ url_for('anime_results') }}">
         <p><button type="submit">Get Anime Recommendations</button></p>

@@ -15,11 +15,25 @@ app = Flask(__name__)
 app.secret_key  = os.getenv("SECRET_KEY")
 
 #Processing the anime csv and the embeddings index
+question_mark_photo = "https://www.clipartmax.com/png/middle/293-2938578_question-mark-png-question-mark-svg-icon.png"
 df = pd.read_csv("anime.csv")
 master_embeddings = np.load("embeddings.npy")
 the_index = faiss.read_index('anime_index')
 anime_to_index = pd.Series(df.index, index=df["title"]).to_dict()
 anime_to_index.update(pd.Series(df.index, index=df["title_english"]).to_dict())
+
+def get_photos(anime_list):
+    photo_list = []
+    for anime in anime_list:
+        anime_row = df[df["title"] == anime]
+        if not anime_row.empty:
+            photo_list.append(anime_row.iloc[0]["image_jpg_url"])
+        else:
+            photo_list.append(question_mark_photo)
+    return photo_list
+
+
+
 
 @app.route("/", methods = ["POST", "GET"])
 def anime_form():
@@ -32,9 +46,9 @@ def anime_form():
             session["anime"] = session["anime"] + [anime]
         else:
             session["anime"] = [anime] 
-        return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])))
+        return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])), img_list = get_photos(session.get("anime", [])))
     else:
-        return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])))
+        return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])), img_list = get_photos(session.get("anime", [])))
 
 @app.route("/results")
 def anime_results():
