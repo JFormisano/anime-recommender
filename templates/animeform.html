@@ -1,18 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Form{% endblock %}
+{% block title %}Anime Recommender{% endblock %}
 
 {% block body %}
-<form action="#" method="post">
-    <p>Anime:</p>
-    <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
-    <p><input type="submit" value="Submit"/></p>
-</form>
-{% for index in range(the_length) %}
-    <p>Anime {{index + 1}}: {{display_list[index]}}</p>
-{% endfor %}
-<form action="{{ url_for('anime_results') }}">
-    <button type="submit">Get Anime Recommendations</button>
-</form>
+<div class="submitter">
+    <h1>Anime Recommender</h1>
+    <form action="#" method="post">
+        <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
+        <p><input type="submit" value="Submit"/></p>
+    </form>
+    {% for index in range(the_length) %}
+        <p>Anime {{index + 1}}: {{display_list[index]}}</p>
+    {% endfor %}
+    <form action="{{ url_for('anime_results') }}">
+        <p><button type="submit">Get Anime Recommendations</button></p>
+    </form>
+</div>
 
 <script>
     const drop_down_limit = 10
