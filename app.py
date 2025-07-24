@@ -39,7 +39,7 @@ def anime_form():
 @app.route("/results")
 def anime_results():
     anime_indexes = []
-    for anime in session["anime"]:
+    for anime in session.get("anime", []):
         if anime in anime_to_index.keys():
             anime_indexes.append(anime_to_index.get(anime))
     
