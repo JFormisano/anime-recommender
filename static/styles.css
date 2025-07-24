@@ -4,6 +4,12 @@
   font-size: 18px;
 }
 
+.animePhoto{
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    margin-bottom: 10px;
+}
 
 body {
     margin: 0;

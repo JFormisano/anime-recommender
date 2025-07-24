@@ -9,8 +9,10 @@
         <p><input type="submit" value="Submit"/></p>
     </form>
     {% for index in range(the_length) %}
-        <p>Anime {{index + 1}}: {{display_list[index]}}</p>
-        <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
+        <div class="animePhoto">
+            <p>Anime {{index + 1}}: {{display_list[index]}}</p>
+            <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
+        </div>
     {% endfor %}
     <form action="{{ url_for('anime_results') }}">
         <p><button type="submit">Get Anime Recommendations</button></p>
