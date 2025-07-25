@@ -2,25 +2,26 @@
 {% block title %}Anime Recommender{% endblock %}
 
 {% block body %}
-<div class="submitter">
-    <h1>Anime Recommender</h1>
-    <form action="#" method="post">
-        <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
-        <p><button type="submit" class="btn btn-primary">Add Anime</button></p>
-    </form>
-    {% for index in range(the_length) %}
-        <div class="animePhoto">
-            <p>Anime {{index + 1}}: {{display_list[index]}}</p>
-            <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
-        </div>
-    {% endfor %}
-    <form action="{{ url_for('anime_results') }}">
-        <div class="d-grid gap-2">
+<h1 style="text-align: center;">Anime Recommender</h1>
+<div class="page">
+    <div class="submitter">
+        <form action="#" method="post" class = "button-form">
+            <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
+            <p><button type="submit" class="btn btn-primary">Add Anime</button></p>
+        </form>
+        <form action="{{ url_for('anime_results') }}" class="button-form">
             <p><button type="submit" class="btn btn-primary">Get Anime Recommendations</button></p>
-        </div>
-    </form>
+        </form>
+    </div>
+    <div class="photoList">
+        {% for index in range(the_length) %}
+            <div class="animePhoto">
+                <p>Anime {{index + 1}}: {{display_list[index]}}</p>
+                <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
+            </div>
+        {% endfor %}
+    </div>
 </div>
-
 <script>
     const drop_down_limit = 10
     $(document).ready(function () {
