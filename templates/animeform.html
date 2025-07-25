@@ -6,10 +6,11 @@
 <div class="page">
     <div class="submitter">
         <form action="#" method="post" class = "button-form">
+            <input type="hidden" name="form_type" value="add">
             <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
             <p><button type="submit" class="btn btn-primary btn-lg">Add Anime</button></p>
         </form>
-        <form action="{{ url_for('anime_results') }}" class="button-form">
+        <form action="{{url_for('anime_results')}}" class="button-form">
             <p><button type="submit" class="btn btn-primary btn-lg">Get Anime Recommendations</button></p>
         </form>
     </div>
@@ -17,11 +18,16 @@
     {% for index in range(the_length) %}
         <div class="animeRow">
             <div class="animeName">
-                Anime {{index + 1}}: {{ display_list[index] }}
+                Anime {{index + 1}}: {{display_list[index]}}
             </div>
             <div class="animeImage">
                 <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
             </div>
+            <form action="#" method="post" style="display:inline;">
+                <input type="hidden" name="form_type" value="delete">
+                <input type="hidden" name="anime_name" value="{{display_list[index]}}">
+                <button type="submit" class="btn btn-outline-danger btn-lg">Delete Anime</button>
+            </form>
         </div>
     {% endfor %}
 </div>

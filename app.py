@@ -41,11 +41,18 @@ def anime_form():
         session["no_anime"] = False
         flash("ERROR: No vaild anime was submitted\nPlease use the autofill", "error")
     if request.method == "POST":
-        anime = request.form["am"]
-        if session.get("anime"):
-            session["anime"] = session["anime"] + [anime]
-        else:
-            session["anime"] = [anime] 
+        if request.form["form_type"] == "add":
+            anime = request.form["am"]
+            if session.get("anime"):
+                session["anime"] = session["anime"] + [anime]
+            else:
+                session["anime"] = [anime] 
+        elif request.form["form_type"] == "delete":
+            anime_remove = request.form["anime_name"]
+            if anime_remove in session.get("anime", []):
+                new_list = session.get("anime").copy()
+                new_list.remove(anime_remove)
+                session["anime"] = new_list
         return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])), img_list = get_photos(session.get("anime", [])))
     else:
         return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])), img_list = get_photos(session.get("anime", [])))
@@ -88,7 +95,6 @@ def search():
         if len(possible_keys) == 10:
             break
     return jsonify(possible_keys)
-        
     
 
 if __name__ == "__main__":
