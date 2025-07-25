@@ -6,7 +6,7 @@
     <h1>Anime Recommender</h1>
     <form action="#" method="post">
         <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
-        <p><input type="submit" value="Submit"/></p>
+        <p><button type="submit" class="btn btn-primary">Add Anime</button></p>
     </form>
     {% for index in range(the_length) %}
         <div class="animePhoto">
@@ -15,7 +15,9 @@
         </div>
     {% endfor %}
     <form action="{{ url_for('anime_results') }}">
-        <p><button type="submit">Get Anime Recommendations</button></p>
+        <div class="d-grid gap-2">
+            <p><button type="submit" class="btn btn-primary">Get Anime Recommendations</button></p>
+        </div>
     </form>
 </div>
 
