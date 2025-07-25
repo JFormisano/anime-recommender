@@ -7,20 +7,25 @@
     <div class="submitter">
         <form action="#" method="post" class = "button-form">
             <p><input type="text" name = "am" id = "animeSubmitter" class = "form-control" placeholder="Start typing an anime..." autocomplete="new-password"/></p>
-            <p><button type="submit" class="btn btn-primary">Add Anime</button></p>
+            <p><button type="submit" class="btn btn-primary btn-lg">Add Anime</button></p>
         </form>
         <form action="{{ url_for('anime_results') }}" class="button-form">
-            <p><button type="submit" class="btn btn-primary">Get Anime Recommendations</button></p>
+            <p><button type="submit" class="btn btn-primary btn-lg">Get Anime Recommendations</button></p>
         </form>
     </div>
     <div class="photoList">
-        {% for index in range(the_length) %}
-            <div class="animePhoto">
-                <p>Anime {{index + 1}}: {{display_list[index]}}</p>
+    {% for index in range(the_length) %}
+        <div class="animeRow">
+            <div class="animeName">
+                Anime {{index + 1}}: {{ display_list[index] }}
+            </div>
+            <div class="animeImage">
                 <img src="{{img_list[index]}}" alt="Photo for {{display_list[index]}}">
             </div>
-        {% endfor %}
-    </div>
+        </div>
+    {% endfor %}
+</div>
+
 </div>
 <script>
     const drop_down_limit = 10

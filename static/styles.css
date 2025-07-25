@@ -26,9 +26,36 @@ body {
 }
 
 .photoList {
-    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     width: fit-content;
 }
+
+.animeRow {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.animeName {
+    min-width: 250px;
+    max-width: 250px;
+    font-size: larger;
+    text-align: left;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.animeImage img {
+    width: 175px;
+    height: auto;
+    object-fit: cover;
+}
+
 
 .submitter {
     display: flex;
