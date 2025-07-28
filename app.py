@@ -56,9 +56,12 @@ def anime_form():
 @app.route("/results")
 def anime_results():
     anime_indexes = []
+    conn = sqlite3.connect("anime.db")
+    cursor = conn.cursor()
     for anime in session.get("anime", []):
-        if anime in anime_to_index.keys():
-            anime_indexes.append(anime_to_index.get(anime))
+        cursor.execute("SELECT index FROM anime WHERE title = ?", (anime,))
+        index_lookup = cursor.fetchone()
+        anime_indexes.append(index_lookup[0])
     
     embeddings = []
     for index in anime_indexes:
@@ -67,17 +70,23 @@ def anime_results():
     if len(embeddings) == 0:
         session["no_anime"] = True
         session["anime"] = []
+        conn.close()
         return redirect(url_for('anime_form'))
     
     avg_fav = np.mean(embeddings, axis = 0)
     D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + 5)
-    best_matches = np.array(df["title"])[I.flatten()]
-    best_matches = best_matches.tolist()
+    best_matches_indexes = I.flatten().tolist()
+    best_matches = []
+    for a_index in best_matches_indexes:
+        cursor.execute("SELECT title FROM anime WHERE index = ?", (a_index,))
+        a_title = cursor.fetchone()
+        best_matches.append(a_title[0])
     for input_anime in session["anime"]:
         if input_anime in best_matches:
             best_matches.remove(input_anime)
     best_matches = best_matches[:5]
     session["anime"] = []
+    conn.close()
     return render_template("animeresults.html", output_anime = best_matches, output_anime_len = len(best_matches), img_list = get_photos(best_matches))
 
 @app.route("/search", methods = ["GET"])
