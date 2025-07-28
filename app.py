@@ -82,7 +82,7 @@ def anime_results():
             best_matches.remove(input_anime)
     best_matches = best_matches[:5]
     session["anime"] = []
-    return render_template("animeresults.html", output_anime = best_matches)
+    return render_template("animeresults.html", output_anime = best_matches, output_anime_len = len(best_matches), img_list = get_photos(best_matches))
 
 @app.route("/search", methods = ["GET"])
 def search():

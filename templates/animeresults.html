@@ -1,9 +1,14 @@
 {% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="/static/styles_animeresults.css">{% endblock %}
 {% block title %}Results{% endblock %}
 
 {% block body %}
-{% for i in range(5) %}
-    <p>{{output_anime[i]}}</p>
+<h1>Results</h1>
+{% for index in range(output_anime_len) %}
+    <div class = "result-item">
+        <p>{{output_anime[index]}}</p>
+        <img src="{{img_list[index]}}" alt="Photo for {{output_anime[index]}}">
+    </div>
 {% endfor %}
 <form action="{{ url_for('anime_form') }}">
     <button type="submit" class="btn btn-primary btn-lg">Submit Again</button>
