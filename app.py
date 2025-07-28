@@ -6,10 +6,8 @@ from dotenv import load_dotenv
 import os
 
 #Changes to be made:
-#Show a photo next to each anime selected or recommended(current)
-#Make bootstrap elements to make website look better
-#Add CSS to make the website look better
 #Convert into a SQL Database for speed
+#Have a show more anime button
 
 app = Flask(__name__)
 app.secret_key  = os.getenv("SECRET_KEY")
