@@ -63,7 +63,7 @@ def anime_results():
     conn = sqlite3.connect("anime.db")
     cursor = conn.cursor()
     for anime in session.get("anime", []):
-        cursor.execute("SELECT index FROM anime WHERE title = ?", (anime,))
+        cursor.execute('SELECT "index" FROM anime WHERE title = ?', (anime,))
         index_lookup = cursor.fetchone()
         anime_indexes.append(index_lookup[0])
     
@@ -82,7 +82,7 @@ def anime_results():
     best_matches_indexes = I.flatten().tolist()
     best_matches = []
     for a_index in best_matches_indexes:
-        cursor.execute("SELECT title FROM anime WHERE index = ?", (a_index,))
+        cursor.execute('SELECT title FROM anime WHERE "index" = ?', (a_index,))
         a_title = cursor.fetchone()
         best_matches.append(a_title[0])
     for input_anime in session["anime"]:
@@ -101,15 +101,19 @@ def search():
     query = query.lower()
     query = query + "%"
     cursor.execute("SELECT title FROM anime WHERE title LIKE ?", (query,))
-    animes = cursor.fetchmany(5)
+    animes = cursor.fetchmany(10)
     cursor.execute("SELECT title_english FROM anime WHERE title_english LIKE ?", (query,))
-    animes_english = cursor.fetchmany(5)
+    animes_english = cursor.fetchmany(10)
     result = []
     while len(animes) != 0 or len(animes_english) != 0:
         if len(animes) != 0:
-            result.append(animes.pop(0)[0])
+            possible_anime = animes.pop(0)[0]
+            if possible_anime not in result:
+                result.append(possible_anime)
         if len(animes_english) != 0:
-            result.append(animes_english.pop(0)[0])
+            possible_anime = animes_english.pop(0)[0]
+            if possible_anime not in result:
+                result.append(possible_anime)
     conn.close()
     return jsonify(result)
 
