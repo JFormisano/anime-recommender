@@ -19,13 +19,17 @@ master_embeddings = np.load("embeddings.npy")
 the_index = faiss.read_index("anime_index")
 
 def get_photos(anime_list):
+    conn = sqlite3.connect("anime.db")
+    cursor = conn.cursor()
     photo_list = []
     for anime in anime_list:
-        anime_row = df[df["title"] == anime]
-        if not anime_row.empty:
-            photo_list.append(anime_row.iloc[0]["image_jpg_url"])
+        cursor.execute("SELECT image_jpg_url FROM anime WHERE title = ?", (anime,))
+        a_photo = cursor.fetchone()
+        if a_photo != None:
+            photo_list.append(a_photo[0])
         else:
             photo_list.append(question_mark_photo)
+    conn.close()
     return photo_list
 
 
@@ -71,7 +75,7 @@ def anime_results():
         session["no_anime"] = True
         session["anime"] = []
         conn.close()
-        return redirect(url_for('anime_form'))
+        return redirect(url_for("anime_form"))
     
     avg_fav = np.mean(embeddings, axis = 0)
     D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + 5)
@@ -91,16 +95,24 @@ def anime_results():
 
 @app.route("/search", methods = ["GET"])
 def search():
+    conn = sqlite3.connect("anime.db")
+    cursor = conn.cursor()
     query = request.args.get('q', '')
     query = query.lower()
-    possible_keys = []
-    for key in anime_to_index.keys():
-        if type(key) == str and query == key.lower()[:len(query)]:
-            possible_keys.append(key)
-        if len(possible_keys) == 10:
-            break
-    return jsonify(possible_keys)
-    
+    query = query + "%"
+    cursor.execute("SELECT title FROM anime WHERE title LIKE ?", (query,))
+    animes = cursor.fetchmany(5)
+    cursor.execute("SELECT title_english FROM anime WHERE title_english LIKE ?", (query,))
+    animes_english = cursor.fetchmany(5)
+    result = []
+    while len(animes) != 0 or len(animes_english) != 0:
+        if len(animes) != 0:
+            result.append(animes.pop(0)[0])
+        if len(animes_english) != 0:
+            result.append(animes_english.pop(0)[0])
+    conn.close()
+    return jsonify(result)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
