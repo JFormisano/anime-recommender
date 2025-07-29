@@ -83,20 +83,34 @@ def anime_results():
     D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + len(session.get("results", [])) + 5)
     best_matches_indexes = I.flatten().tolist()
     best_matches = []
+    best_matches_with_english = []
     for a_index in best_matches_indexes:
-        cursor.execute('SELECT title FROM anime WHERE "index" = ?', (a_index,))
+        cursor.execute('SELECT title, title_english FROM anime WHERE "index" = ?', (a_index,))
         a_title = cursor.fetchone()
         if a_title != None:
             best_matches.append(a_title[0])
+            best_matches_with_english.append(a_title)
+    conn.close()
     for input_anime in session["anime"]:
         if input_anime in best_matches:
             best_matches.remove(input_anime)
-    for exsiting_anime in session.get("results", []):
+    jp_titles = []
+    for a_title in session.get("results", []):
+        jp_titles.append(a_title[0])
+    for exsiting_anime in jp_titles:
         if exsiting_anime in best_matches:
             best_matches.remove(exsiting_anime)
-    session["results"] = session.get("results", []) + best_matches[:5]
-    conn.close()
-    return render_template("animeresults.html", output_anime = session.get("results", []), output_anime_len = len(session.get("results", [])), img_list = get_photos(session.get("results", [])))
+    final_add = []
+    best_matches = best_matches[:5]
+    jp_titles.extend(best_matches)
+    for a_match in best_matches:
+        for tup in best_matches_with_english:
+            if tup[0] == a_match:
+                final_add.append(tup)
+                break
+    session["results"] = session.get("results", []) + final_add
+    
+    return render_template("animeresults.html", output_anime = session.get("results", []), output_anime_len = len(session.get("results", [])), img_list = get_photos(jp_titles))
 
 @app.route("/search", methods = ["GET"])
 def search():
