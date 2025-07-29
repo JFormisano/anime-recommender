@@ -37,6 +37,7 @@ def get_photos(anime_list):
 
 @app.route("/", methods = ["POST", "GET"])
 def anime_form():
+    session["results"] = []
     if session.get("no_anime", False):
         session["no_anime"] = False
         flash("ERROR: No vaild anime was submitted\nPlease use the autofill", "error")
@@ -79,7 +80,7 @@ def anime_results():
         return redirect(url_for("anime_form"))
     
     avg_fav = np.mean(embeddings, axis = 0)
-    D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + 5)
+    D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + len(session.get("results", [])) + 5)
     best_matches_indexes = I.flatten().tolist()
     best_matches = []
     for a_index in best_matches_indexes:
@@ -90,10 +91,12 @@ def anime_results():
     for input_anime in session["anime"]:
         if input_anime in best_matches:
             best_matches.remove(input_anime)
-    best_matches = best_matches[:5]
-    session["anime"] = []
+    for exsiting_anime in session.get("results", []):
+        if exsiting_anime in best_matches:
+            best_matches.remove(exsiting_anime)
+    session["results"] = session.get("results", []) + best_matches[:5]
     conn.close()
-    return render_template("animeresults.html", output_anime = best_matches, output_anime_len = len(best_matches), img_list = get_photos(best_matches))
+    return render_template("animeresults.html", output_anime = session.get("results", []), output_anime_len = len(session.get("results", [])), img_list = get_photos(session.get("results", [])))
 
 @app.route("/search", methods = ["GET"])
 def search():
