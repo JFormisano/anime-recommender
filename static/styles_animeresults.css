@@ -32,3 +32,9 @@ h1 {
     border-radius: 5px;
     margin-left: 20px;
 }
+
+.buttons {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}

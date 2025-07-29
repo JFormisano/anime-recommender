@@ -6,11 +6,20 @@
 <h1>Results</h1>
 {% for index in range(output_anime_len) %}
     <div class = "result-item">
-        <p>{{output_anime[index]}}</p>
+        {% if output_anime[index][1] == None or output_anime[index][0] == output_anime[index][1] %}
+            <p>{{output_anime[index][0]}}</p>
+        {% else %}
+            <p>{{output_anime[index][0] + " (" + output_anime[index][1] + ")"}}</p>
+        {% endif %}
         <img src="{{img_list[index]}}" alt="Photo for {{output_anime[index]}}">
     </div>
 {% endfor %}
-<form action="{{ url_for('anime_form') }}">
-    <button type="submit" class="btn btn-primary btn-lg">Submit Again</button>
-</form>
+<div class = "buttons">
+    <form action="{{ url_for('anime_form') }}">
+        <button type="submit" class="btn btn-primary btn-lg">Submit Again</button>
+    </form>
+    <form action="{{ url_for('anime_results') }}">
+        <button type="submit" class="btn btn-primary btn-lg">Load More Animes</button>
+    </form>
+</div>
 {% endblock %}
