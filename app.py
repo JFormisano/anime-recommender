@@ -65,7 +65,8 @@ def anime_results():
     for anime in session.get("anime", []):
         cursor.execute('SELECT "index" FROM anime WHERE title = ?', (anime,))
         index_lookup = cursor.fetchone()
-        anime_indexes.append(index_lookup[0])
+        if index_lookup != None:
+            anime_indexes.append(index_lookup[0])
     
     embeddings = []
     for index in anime_indexes:
@@ -84,7 +85,8 @@ def anime_results():
     for a_index in best_matches_indexes:
         cursor.execute('SELECT title FROM anime WHERE "index" = ?', (a_index,))
         a_title = cursor.fetchone()
-        best_matches.append(a_title[0])
+        if a_title != None:
+            best_matches.append(a_title[0])
     for input_anime in session["anime"]:
         if input_anime in best_matches:
             best_matches.remove(input_anime)
@@ -105,7 +107,7 @@ def search():
     cursor.execute("SELECT title_english FROM anime WHERE title_english LIKE ?", (query,))
     animes_english = cursor.fetchmany(10)
     result = []
-    while len(animes) != 0 or len(animes_english) != 0:
+    while (animes != None and animes_english != None) and (len(animes) != 0 or len(animes_english) != 0):
         if len(animes) != 0:
             possible_anime = animes.pop(0)[0]
             if possible_anime not in result:
