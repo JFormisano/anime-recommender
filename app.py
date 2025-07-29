@@ -6,14 +6,10 @@ from dotenv import load_dotenv
 import os
 import sqlite3
 
-#Changes to be made:
-#Convert into a SQL Database for speed
-#Have a show more anime button
-
 app = Flask(__name__)
 app.secret_key  = os.getenv("SECRET_KEY")
 
-#Processing the anime csv and the embeddings index
+#Processing the embeddings index
 question_mark_photo = "https://www.clipartmax.com/png/middle/293-2938578_question-mark-png-question-mark-svg-icon.png"
 master_embeddings = np.load("embeddings.npy")
 the_index = faiss.read_index("anime_index")
