@@ -1,25 +1,29 @@
-# For more information, please refer to https://aka.ms/vscode-docker-python
-FROM python:3-slim
+# Use lightweight Python image
+FROM python:3.12-slim
 
-EXPOSE 5000
-
-# Keeps Python from generating .pyc files in the container
+# Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
-
-# Turns off buffering for easier container logging
 ENV PYTHONUNBUFFERED=1
 
-# Install pip requirements
+# Set working directory in container
+WORKDIR /appdir
+
+# Install system dependencies for FAISS, NumPy, etc.
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libopenblas-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install Python dependencies
 COPY requirements.txt .
-RUN python -m pip install -r requirements.txt
+RUN pip install --upgrade pip
+RUN pip install -r requirements.txt
 
-WORKDIR /app
-COPY . /app
+# Copy entire project (including app/ directory)
+COPY . .
 
-# Creates a non-root user with an explicit UID and adds permission to access the /app folder
-# For more info, please refer to https://aka.ms/vscode-docker-python-configure-containers
-RUN adduser -u 5678 --disabled-password --gecos "" appuser && chown -R appuser /app
-USER appuser
+# Expose port (matches Flask/Gunicorn default)
+EXPOSE 5000
 
-# During debugging, this entry point will be overridden. For more information, please refer to https://aka.ms/vscode-docker-python-debug
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app.app:app"]
+# Start the app using Gunicorn (change 'main' to your actual filename inside /app)
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app.main:app"]
