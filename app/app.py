@@ -6,13 +6,15 @@ from dotenv import load_dotenv
 import os
 import sqlite3
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 app = Flask(__name__)
 app.secret_key  = os.getenv("SECRET_KEY")
 
 #Processing the embeddings index
 question_mark_photo = "https://www.clipartmax.com/png/middle/293-2938578_question-mark-png-question-mark-svg-icon.png"
-master_embeddings = np.load("embeddings.npy")
-the_index = faiss.read_index("anime_index")
+master_embeddings = np.load(os.path.join(BASE_DIR, "embeddings.npy"))
+the_index = faiss.read_index(os.path.join(BASE_DIR, "anime_index"))
 
 def get_photos(anime_list):
     conn = sqlite3.connect("anime.db")
