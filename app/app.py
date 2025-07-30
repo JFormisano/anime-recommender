@@ -81,7 +81,7 @@ def anime_results():
     best_matches = []
     best_matches_with_english = []
     for a_index in best_matches_indexes:
-        cursor.execute('SELECT title, title_english FROM anime WHERE "index" = ?', (a_index,))
+        cursor.execute('SELECT title, title_english, synopsis FROM anime WHERE "index" = ?', (a_index,))
         a_title = cursor.fetchone()
         if a_title != None:
             best_matches.append(a_title[0])
@@ -105,7 +105,6 @@ def anime_results():
                 final_add.append(tup)
                 break
     session["results"] = session.get("results", []) + final_add
-    
     return render_template("animeresults.html", output_anime = session.get("results", []), output_anime_len = len(session.get("results", [])), img_list = get_photos(jp_titles))
 
 @app.route("/search", methods = ["GET"])

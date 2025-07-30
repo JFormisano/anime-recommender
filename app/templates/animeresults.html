@@ -12,6 +12,12 @@
             <p>{{output_anime[index][0] + " (" + output_anime[index][1] + ")"}}</p>
         {% endif %}
         <img src="{{img_list[index]}}" alt="Photo for {{output_anime[index]}}">
+        <button type="button" class="btn btn-info btn-lg" data-toggle="collapse" data-target="#anime-dropdown{{index}}" aria-expanded="false" aria-controls="anime-dropdown{{index}}">Info</button>
+    </div>
+    <div class="collapse" id="anime-dropdown{{index}}">
+        <div class="anime-info-item">
+            <p>Synopsis: {{output_anime[index][2]}}</p>
+        </div>
     </div>
 {% endfor %}
 <div class = "buttons">
