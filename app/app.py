@@ -34,6 +34,8 @@ def get_photos(anime_list):
 @app.route("/", methods = ["POST", "GET"])
 def anime_form():
     session["results"] = []
+    session["cashe"] = []
+    session["first"] = True
     if session.get("no_anime", False):
         session["no_anime"] = False
         flash("ERROR: No vaild anime was submitted\nPlease use the autofill", "error")
@@ -54,58 +56,63 @@ def anime_form():
     else:
         return render_template("animeform.html", display_list = session.get("anime", []), the_length = len(session.get("anime", [])), img_list = get_photos(session.get("anime", [])))
 
-@app.route("/results")
+@app.route("/results", methods = ["POST", "GET"])
 def anime_results():
-    anime_indexes = []
+    add_anime = 5
+    cashe_anime = 25
+    if len(session.get("cashe", [])) < add_anime:
+        anime_indexes = []
+        conn = sqlite3.connect("anime.db")
+        cursor = conn.cursor()
+        for anime in session.get("anime", []):
+            cursor.execute('SELECT "index" FROM anime WHERE title = ?', (anime,))
+            index_lookup = cursor.fetchone()
+            if index_lookup != None:
+                anime_indexes.append(index_lookup[0])
+        
+        embeddings = []
+        for index in anime_indexes:
+            embeddings.append(master_embeddings[index])
+        
+        if len(embeddings) == 0:
+            session["no_anime"] = True
+            session["anime"] = []
+            conn.close()
+            return redirect(url_for("anime_form"))
+        
+        avg_fav = np.mean(embeddings, axis = 0)
+        D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + len(session.get("results", [])) + cashe_anime)
+        best_matches_indexes = I.flatten().tolist()
+        best_matches = []
+        for a_index in best_matches_indexes:
+            cursor.execute('SELECT title FROM anime WHERE "index" = ?', (a_index,))
+            a_title = cursor.fetchone()
+            if a_title != None:
+                best_matches.append(a_title[0])
+        conn.close()
+        for input_anime in session["anime"]:
+            if input_anime in best_matches:
+                best_matches.remove(input_anime)
+        for exsiting_anime in session.get("results", []):
+            if exsiting_anime in best_matches:
+                best_matches.remove(exsiting_anime)
+        session["cashe"] = best_matches
+
+    if session.get("first") or request.method == "POST":
+        session["first"] = False
+        session["results"] = session.get("results", []) + session["cashe"][:add_anime]
+        session["cashe"] = session["cashe"][add_anime:]
+
+    all_info = []
     conn = sqlite3.connect("anime.db")
     cursor = conn.cursor()
-    for anime in session.get("anime", []):
-        cursor.execute('SELECT "index" FROM anime WHERE title = ?', (anime,))
-        index_lookup = cursor.fetchone()
-        if index_lookup != None:
-            anime_indexes.append(index_lookup[0])
-    
-    embeddings = []
-    for index in anime_indexes:
-        embeddings.append(master_embeddings[index])
-    
-    if len(embeddings) == 0:
-        session["no_anime"] = True
-        session["anime"] = []
-        conn.close()
-        return redirect(url_for("anime_form"))
-    
-    avg_fav = np.mean(embeddings, axis = 0)
-    D, I = the_index.search(avg_fav.reshape(1,-1), len(embeddings) + len(session.get("results", [])) + 5)
-    best_matches_indexes = I.flatten().tolist()
-    best_matches = []
-    best_matches_with_english = []
-    for a_index in best_matches_indexes:
-        cursor.execute('SELECT title, title_english, synopsis FROM anime WHERE "index" = ?', (a_index,))
-        a_title = cursor.fetchone()
-        if a_title != None:
-            best_matches.append(a_title[0])
-            best_matches_with_english.append(a_title)
+    for a_title in session.get("results"):
+        cursor.execute('SELECT title, title_english, synopsis FROM anime WHERE "title" = ?', (a_title,))
+        a_info = cursor.fetchone()
+        if a_info != None:
+            all_info.append(a_info)
     conn.close()
-    for input_anime in session["anime"]:
-        if input_anime in best_matches:
-            best_matches.remove(input_anime)
-    jp_titles = []
-    for a_title in session.get("results", []):
-        jp_titles.append(a_title[0])
-    for exsiting_anime in jp_titles:
-        if exsiting_anime in best_matches:
-            best_matches.remove(exsiting_anime)
-    final_add = []
-    best_matches = best_matches[:5]
-    jp_titles.extend(best_matches)
-    for a_match in best_matches:
-        for tup in best_matches_with_english:
-            if tup[0] == a_match:
-                final_add.append(tup)
-                break
-    session["results"] = session.get("results", []) + final_add
-    return render_template("animeresults.html", output_anime = session.get("results", []), output_anime_len = len(session.get("results", [])), img_list = get_photos(jp_titles))
+    return render_template("animeresults.html", output_anime = all_info, output_anime_len = len(all_info), img_list = get_photos(session.get("results", [])))
 
 @app.route("/search", methods = ["GET"])
 def search():
